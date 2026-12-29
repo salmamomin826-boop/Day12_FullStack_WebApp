@@ -1,4 +1,6 @@
-// User Registration
+// Registration Form
+document.getElementById("registerForm")?.addEventListener("submit", registerUser);
+
 async function registerUser(event) {
     event.preventDefault();
 
@@ -9,9 +11,7 @@ async function registerUser(event) {
     try {
         const response = await fetch("/register", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: {"Content-Type": "application/json"},
             body: JSON.stringify({name, email, password})
         });
 
@@ -22,7 +22,9 @@ async function registerUser(event) {
     }
 }
 
-// User Login
+// Login Form
+document.getElementById("loginForm")?.addEventListener("submit", loginUser);
+
 async function loginUser(event) {
     event.preventDefault();
 
@@ -32,9 +34,7 @@ async function loginUser(event) {
     try {
         const response = await fetch("/login", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: {"Content-Type": "application/json"},
             body: JSON.stringify({email, password})
         });
 
@@ -54,6 +54,7 @@ async function getBooks() {
         document.getElementById("result").innerText =
             JSON.stringify(data, null, 2);
     } catch (error) {
-        document.getElementById("result").innerText = "Unable to load books";
+        document.getElementById("result").innerText =
+            "Unable to load books";
     }
 }
