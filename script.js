@@ -1,12 +1,41 @@
-async function login() {
-    const username = document.getElementById("username").value;
+// User Registration
+async function registerUser(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    try {
+        const response = await fetch("/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({name, email, password})
+        });
+
+        const data = await response.json();
+        document.getElementById("result").innerText = data.message;
+    } catch (error) {
+        document.getElementById("result").innerText = "Registration failed";
+    }
+}
+
+// User Login
+async function loginUser(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value;
     const password = document.getElementById("password").value;
 
     try {
         const response = await fetch("/login", {
             method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({username, password})
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({email, password})
         });
 
         const data = await response.json();
@@ -16,31 +45,14 @@ async function login() {
     }
 }
 
-async function addBook() {
-    const title = document.getElementById("title").value;
-    const author = document.getElementById("author").value;
-
-    try {
-        const response = await fetch("/books", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({title, author})
-        });
-
-        const data = await response.json();
-        document.getElementById("result").innerText = data.message;
-    } catch (error) {
-        document.getElementById("result").innerText = "Unable to add book";
-    }
-}
-
+// Get All Books
 async function getBooks() {
     try {
         const response = await fetch("/books");
-        const books = await response.json();
+        const data = await response.json();
 
-        document.getElementById("result").innerHTML =
-            books.map(book => `<p>${book[1]} - ${book[2]}</p>`).join("");
+        document.getElementById("result").innerText =
+            JSON.stringify(data, null, 2);
     } catch (error) {
         document.getElementById("result").innerText = "Unable to load books";
     }
