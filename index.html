@@ -1,1 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Library Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial;
+            background: #f0f4f8;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 25px;
+            max-width: 500px;
+            margin: auto;
+            border-radius: 10px;
+        }
+        input, button {
+            padding: 12px;
+            margin: 8px;
+            width: 85%;
+        }
+        button {
+            background: #2457a7;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
 
+<div class="container">
+    <h1>Library Management System</h1>
+    <h2>User Login</h2>
+
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="login()">Login</button>
+
+    <h2>Book Management</h2>
+
+    <input type="text" id="title" placeholder="Book Title">
+    <input type="text" id="author" placeholder="Author Name">
+
+    <button onclick="addBook()">Add Book</button>
+    <button onclick="getBooks()">View Books</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+async function login() {
+    document.getElementById("result").innerHTML =
+        "Connect the backend to use login.";
+}
+
+async function addBook() {
+    document.getElementById("result").innerHTML =
+        "Connect the backend to add books.";
+}
+
+async function getBooks() {
+    document.getElementById("result").innerHTML =
+        "Connect the backend to view books.";
+}
+</script>
+
+</body>
+</html>
