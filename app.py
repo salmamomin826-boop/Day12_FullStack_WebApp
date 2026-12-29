@@ -1,90 +1,74 @@
-from flask import Flask, request, jsonify
-import sqlite3
 
-app = Flask(name)
+from flask import Flask, jsonify, request
 
-def connect_db():
-return sqlite3.connect("library.db")
+app = Flask(__name__)
+
+books = [
+    {"id": 1, "title": "Python Programming", "author": "John"},
+    {"id": 2, "title": "Java Programming", "author": "Smith"},
+    {"id": 3, "title": "Web Development", "author": "David"}
+]
 
 @app.route("/")
 def home():
-return "Library Management System is Running!"
-
-@app.route("/register", methods=["POST"])
-def register():
-data = request.json
-conn = connect_db()
-conn.execute(
-"CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT, password TEXT)"
-)
-conn.execute(
-"INSERT INTO users (username, password) VALUES (?, ?)",
-(data["username"], data["password"])
-)
-conn.commit()
-conn.close()
-return jsonify({"message": "Registration successful"})
-
-@app.route("/login", methods=["POST"])
-def login():
-data = request.json
-conn = connect_db()
-conn.execute(
-"CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT, password TEXT)"
-)
-user = conn.execute(
-"SELECT * FROM users WHERE username=? AND password=?",
-(data["username"], data["password"])
-).fetchone()
-conn.close()
-if user:
-return jsonify({"message": "Login successful"})
-return jsonify({"message": "Invalid login"}), 401
+    return jsonify({
+        "message": "Library Management System API",
+        "status": "Running Successfully"
+    })
 
 @app.route("/books", methods=["GET"])
 def get_books():
-conn = connect_db()
-conn.execute(
-"CREATE TABLE IF NOT EXISTS books (id INTEGER PRIMARY KEY, title TEXT, author TEXT)"
-)
-books = conn.execute("SELECT * FROM books").fetchall()
-conn.close()
-return jsonify(books)
+    return jsonify({
+        "total_books": len(books),
+        "books": books
+    })
+
+@app.route("/books/<int:book_id>", methods=["GET"])
+def get_book(book_id):
+    for book in books:
+        if book["id"] == book_id:
+            return jsonify(book)
+    return jsonify({"error": "Book not found"}), 404
 
 @app.route("/books", methods=["POST"])
 def add_book():
-data = request.json
-conn = connect_db()
-conn.execute(
-"CREATE TABLE IF NOT EXISTS books (id INTEGER PRIMARY KEY, title TEXT, author TEXT)"
-)
-conn.execute(
-"INSERT INTO books (title, author) VALUES (?, ?)",
-(data["title"], data["author"])
-)
-conn.commit()
-conn.close()
-return jsonify({"message": "Book added successfully"})
+    data = request.get_json()
 
-@app.route("/books/"int:id" (int:id)", methods=["PUT"])
-def update_book(id):
-data = request.json
-conn = connect_db()
-conn.execute(
-"UPDATE books SET title=?, author=? WHERE id=?",
-(data["title"], data["author"], id)
-)
-conn.commit()
-conn.close()
-return jsonify({"message": "Book updated"})
+    if not data or "title" not in data or "author" not in data:
+        return jsonify({"error": "Title and author are required"}), 400
 
-@app.route("/books/"int:id" (int:id)", methods=["DELETE"])
-def delete_book(id):
-conn = connect_db()
-conn.execute("DELETE FROM books WHERE id=?", (id,))
-conn.commit()
-conn.close()
-return jsonify({"message": "Book deleted"})
+    new_book = {
+        "id": max([book["id"] for book in books], default=0) + 1,
+        "title": data["title"],
+        "author": data["author"]
+    }
 
-if name == "main":
-app.run(debug=True)
+    books.append(new_book)
+    return jsonify(new_book), 201
+
+@app.route("/books/<int:book_id>", methods=["PUT"])
+def update_book(book_id):
+    data = request.get_json()
+
+    for book in books:
+        if book["id"] == book_id:
+            if "title" in data:
+                book["title"] = data["title"]
+            if "author" in data:
+                book["author"] = data["author"]
+            return jsonify(book)
+
+    return jsonify({"error": "Book not found"}), 404
+
+@app.route("/books/<int:book_id>", methods=["DELETE"])
+def delete_book(book_id):
+    for book in books:
+        if book["id"] == book_id:
+            books.remove(book)
+            return jsonify({"message": "Book deleted successfully"})
+
+    return jsonify({"error": "Book not found"}), 404
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
